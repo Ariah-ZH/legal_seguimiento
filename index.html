@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Pendientes Legal - Zirdok</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f5f5f3;
+      --bg-tertiary: #fafaf8;
+      --bg-info: #e6f1fb;
+      --bg-danger: #fcebeb;
+      --text-primary: #2c2c2a;
+      --text-secondary: #888780;
+      --border: rgba(0,0,0,0.15);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-primary: #1a1a19;
+        --bg-secondary: #2c2c2a;
+        --bg-tertiary: #3a3a38;
+        --bg-info: #0c447c;
+        --text-primary: #e8e8e6;
+        --text-secondary: #b4b2a9;
+      }
+    }
+    
+    body {
+      font-family: var(--font);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+    
+    #app {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+      min-height: 100vh;
+    }
+    
+    h1 { font-size: 24px; font-weight: 500; margin: 0 0 0.5rem 0; }
+    h2 { font-size: 20px; font-weight: 500; }
+    h3 { font-size: 16px; font-weight: 500; }
+    
+    .subtitle { font-size: 13px; color: var(--text-secondary); margin: 0 0 1.5rem 0; }
+    
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 1.5rem;
+      border-bottom: 0.5px solid var(--border);
+      padding-bottom: 1rem;
+      overflow-x: auto;
+    }
+    
+    button {
+      padding: 8px 16px;
+      border: 0.5px solid rgba(0,0,0,0.3);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+      font-size: 13px;
+      font-family: var(--font);
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    
+    button:hover { background: var(--bg-secondary); }
+    button:active { transform: scale(0.98); }
+    button.active { background: var(--bg-info); color: #185fa5; border: 0.5px solid #185fa5; }
+    
+    input, select, textarea {
+      padding: 8px 12px;
+      border: 0.5px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-family: var(--font);
+      width: 100%;
+    }
+    
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #185fa5;
+    }
+    
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px; text-align: left; border-bottom: 0.5px solid var(--border); }
+    th { font-weight: 500; }
+    
+    .kanban {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+    }
+    
+    .kanban-column {
+      background: var(--bg-secondary);
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 400px;
+    }
+    
+    .kanban-column h3 {
+      margin: 0 0 12px 0;
+      font-size: 14px;
+    }
+    
+    .kanban-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    .card {
+      background: var(--bg-primary);
+      border: 0.5px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .card:hover {
+      border-color: rgba(0,0,0,0.3);
+    }
+    
+    .card-title {
+      font-weight: 500;
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+    
+    .card-responsable {
+      color: var(--text-secondary);
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+    
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 500;
+    }
+    
+    .badge-alta { background: var(--bg-danger); color: #a32d2d; }
+    .badge-media { background: #faeeda; color: #854f0b; }
+    .badge-baja { background: var(--bg-secondary); color: var(--text-secondary); }
+    
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+    
+    .modal-content {
+      background: var(--bg-primary);
+      border-radius: 12px;
+      padding: 2rem;
+      max-width: 500px;
+      width: 100%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    
+    .modal-content h2 { margin-bottom: 1rem; }
+    
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    
+    .form-group label {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    
+    .section {
+      background: var(--bg-secondary);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .section h3 { margin: 0 0 1rem 0; }
+    
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+    
+    .item {
+      background: var(--bg-primary);
+      border: 0.5px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .item-info h4 {
+      font-weight: 500;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+    
+    .item-info p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+    
+    .chart {
+      display: flex;
+      gap: 2rem;
+      align-items: flex-end;
+      height: 300px;
+      overflow-x: auto;
+      padding: 1rem;
+    }
+    
+    .chart-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 80px;
+    }
+    
+    .bar-stack {
+      display: flex;
+      gap: 4px;
+      align-items: flex-end;
+      height: 250px;
+    }
+    
+    .bar {
+      width: 20px;
+      border-radius: 4px 4px 0 0;
+      transition: opacity 0.2s;
+    }
+    
+    .bar-completado { background: #639922; }
+    .bar-pendiente { background: #E24B4A; }
+    
+    .bar:hover { opacity: 0.8; }
+    
+    .chart-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 8px;
+      text-align: center;
+    }
+    
+    .chart-legend {
+      margin-top: 1.5rem;
+      display: flex;
+      gap: 1.5rem;
+    }
+    
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+    
+    .legend-box {
+      width: 16px;
+      height: 16px;
+    }
+    
+    .hidden { display: none !important; }
+    
+    @media (max-width: 768px) {
+      .kanban { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <h1>Sistema de Pendientes Legal - Zirdok</h1>
+    <p class="subtitle" id="stats">Cargando...</p>
+    
+    <div class="tabs" id="tabs"></div>
+    
+    <div id="kanban-view" class="view"></div>
+    <div id="matriz-view" class="view hidden"></div>
+    <div id="grafico-view" class="view hidden"></div>
+    <div id="responsables-view" class="view hidden"></div>
+    <div id="solicitudes-view" class="view hidden"></div>
+    
+    <div id="modal" class="modal hidden" onclick="if(event.target.id==='modal') closeModal()">
+      <div class="modal-content" id="modal-content"></div>
+    </div>
+  </div>
+
+  <script>
+    const STATES = ['Planificación', 'En Progreso', 'En Revisión', 'Completado'];
+
+    const ALCANCES = [
+      { nombre: 'Revisión y diagnóstico de 7 sociedades', prioridad: 'Alta', mes: 7 },
+      { nombre: 'Regularización de libros corporativos', prioridad: 'Alta', mes: 7 },
+      { nombre: 'Emisión de títulos accionarios', prioridad: 'Alta', mes: 7 },
+      { nombre: 'Actualización de poderes notariales', prioridad: 'Alta', mes: 8 },
+      { nombre: 'Elaboración de contratos intercompañía', prioridad: 'Alta', mes: 8 },
+      { nombre: 'Detección de riesgos en contratos', prioridad: 'Media', mes: 8 },
+      { nombre: 'Diseño de estructura de control', prioridad: 'Alta', mes: 9 },
+      { nombre: 'Diagnóstico de madurez corporativa', prioridad: 'Alta', mes: 8 },
+      { nombre: 'Elaboración de Manual de gobierno', prioridad: 'Alta', mes: 10 },
+      { nombre: 'Política de poderes y delegación', prioridad: 'Alta', mes: 10 },
+      { nombre: 'Revisión de due diligence', prioridad: 'Alta', mes: 11 },
+      { nombre: 'Reporte mensual de cumplimiento', prioridad: 'Alta', mes: 7 },
+      { nombre: 'Matriz de obligaciones', prioridad: 'Alta', mes: 7 },
+      { nombre: 'Semáforo de riesgos', prioridad: 'Alta', mes: 8 },
+      { nombre: 'Política de conflictos de interés', prioridad: 'Media', mes: 10 },
+      { nombre: 'Calendario de cumplimiento', prioridad: 'Media', mes: 11 },
+      { nombre: 'Data rooms corporativos', prioridad: 'Media', mes: 12 },
+      { nombre: 'Reportes ejecutivos semestrales', prioridad: 'Media', mes: 12 },
+    ];
+
+    let state = {
+      view: 'kanban',
+      pendientes: [],
+      responsables: [],
+      solicitudes: [],
+      editando: null,
+      filtro: 'todos'
+    };
+
+    function init() {
+      cargarDatos();
+      renderTabs();
+      render();
+    }
+
+    function cargarDatos() {
+      const saved = localStorage.getItem('zirdok_state');
+      if (saved) {
+        state = JSON.parse(saved);
+        return;
+      }
+
+      const hoy = new Date();
+      state.pendientes = ALCANCES.map((a, idx) => {
+        const fecha = new Date(hoy.getFullYear(), hoy.getMonth() + a.mes, 15);
+        return {
+          id: idx + 1,
+          nombre: a.nombre,
+          responsable: idx % 2 === 0 ? 1 : 2,
+          estado: 'Planificación',
+          fechaEntrega: fecha.toISOString().split('T')[0],
+          prioridad: a.prioridad,
+          notas: ''
+        };
+      });
+
+      state.responsables = [
+        { id: 1, nombre: 'Roberto Vargas', email: 'rvargas@zirdok.com', rol: 'Abogado' },
+        { id: 2, nombre: 'Ismael Espino', email: 'iespino@zirdok.com', rol: 'Admin Legal' }
+      ];
+
+      guardarDatos();
+    }
+
+    function guardarDatos() {
+      localStorage.setItem('zirdok_state', JSON.stringify(state));
+    }
+
+    function renderTabs() {
+      const tabs = document.getElementById('tabs');
+      const tabsData = [
+        { id: 'kanban', label: 'Kanban' },
+        { id: 'matriz', label: 'Matriz' },
+        { id: 'grafico', label: 'Gráfico' },
+        { id: 'responsables', label: 'Responsables' },
+        { id: 'solicitudes', label: 'Solicitudes' }
+      ];
+
+      tabs.innerHTML = tabsData.map(tab => `
+        <button class="tab-btn ${state.view === tab.id ? 'active' : ''}" onclick="cambiarVista('${tab.id}')">
+          ${tab.label}
+        </button>
+      `).join('');
+    }
+
+    function cambiarVista(newView) {
+      state.view = newView;
+      document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+      document.getElementById(`${newView}-view`).classList.remove('hidden');
+      renderTabs();
+    }
+
+    function render() {
+      document.getElementById('stats').textContent = `${state.pendientes.length} pendientes | ${state.responsables.length} responsables`;
+
+      renderKanban();
+      renderMatriz();
+      renderGrafico();
+      renderResponsables();
+      renderSolicitudes();
+    }
+
+    function renderKanban() {
+      const pendientesFiltrados = state.filtro === 'todos' 
+        ? state.pendientes 
+        : state.pendientes.filter(p => p.responsable === parseInt(state.filtro));
+
+      let html = `
+        <div style="margin-bottom: 1rem;">
+          <label style="font-size: 14px; color: var(--text-secondary); margin-right: 8px;">Filtrar:</label>
+          <select onchange="cambiarFiltro(this.value)" style="width: auto;">
+            <option value="todos">Todos (${state.pendientes.length})</option>
+            ${state.responsables.map(r => `
+              <option value="${r.id}">${r.nombre} (${state.pendientes.filter(p => p.responsable === r.id).length})</option>
+            `).join('')}
+          </select>
+        </div>
+        <div class="kanban">
+      `;
+
+      STATES.forEach(estado => {
+        const tarjetas = pendientesFiltrados.filter(p => p.estado === estado);
+        html += `
+          <div class="kanban-column">
+            <h3>${estado} (${tarjetas.length})</h3>
+            <div class="kanban-cards">
+              ${tarjetas.map(p => `
+                <div class="card" onclick="abrirModal(${p.id})">
+                  <div class="card-title">${p.nombre}</div>
+                  <div class="card-responsable">${getNombreResponsable(p.responsable)}</div>
+                  <span class="badge badge-${p.prioridad.toLowerCase()}">${p.prioridad}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      html += '</div>';
+      document.getElementById('kanban-view').innerHTML = html;
+    }
+
+    function renderMatriz() {
+      let html = '<div style="overflow-x: auto;"><table><thead><tr><th>Responsable</th>';
+      
+      STATES.forEach(state => {
+        html += `<th style="text-align: center;">${state}</th>`;
+      });
+      
+      html += '<th style="text-align: center;">Total</th></tr></thead><tbody>';
+
+      state.responsables.forEach(resp => {
+        html += `<tr><td style="font-weight: 500;">${resp.nombre}</td>`;
+        
+        let total = 0;
+        STATES.forEach(estado => {
+          const count = state.pendientes.filter(p => p.responsable === resp.id && p.estado === estado).length;
+          total += count;
+          html += `<td style="text-align: center; background: ${count > 0 ? 'var(--bg-secondary)' : 'transparent'}">${count}</td>`;
+        });
+        
+        html += `<td style="text-align: center; font-weight: 500;">${total}</td></tr>`;
+      });
+
+      html += '</tbody></table></div>';
+      document.getElementById('matriz-view').innerHTML = html;
+    }
+
+    function renderGrafico() {
+      const hoy = new Date();
+      const meses = [];
+      
+      for (let i = 5; i >= 0; i--) {
+        const fecha = new Date(hoy.getFullYear(), hoy.getMonth() - i, 1);
+        const año = fecha.getFullYear();
+        const mes = fecha.getMonth() + 1;
+        const label = fecha.toLocaleString('es-MX', { month: 'short', year: 'numeric' });
+        
+        const pendientesDelMes = state.pendientes.filter(p => {
+          const fEntrega = new Date(p.fechaEntrega);
+          return fEntrega.getFullYear() === año && (fEntrega.getMonth() + 1) === mes;
+        });
+
+        const completados = pendientesDelMes.filter(p => p.estado === 'Completado').length;
+        const pendiente = pendientesDelMes.filter(p => p.estado !== 'Completado').length;
+        meses.push({ label, completados, pendiente, total: completados + pendiente });
+      }
+
+      const maxTotal = Math.max(...meses.map(m => m.total), 1);
+
+      let html = `<div class="section"><div class="chart">`;
+
+      meses.forEach((m, idx) => {
+        const completadoAlto = (m.completados / maxTotal) * 250;
+        const pendienteAlto = (m.pendiente / maxTotal) * 250;
+        
+        html += `
+          <div class="chart-bar">
+            <div class="bar-stack">
+              <div class="bar bar-completado" style="height: ${completadoAlto}px;" title="Completados: ${m.completados}"></div>
+              <div class="bar bar-pendiente" style="height: ${pendienteAlto}px;" title="Pendientes: ${m.pendiente}"></div>
+            </div>
+            <div class="chart-label">${m.label}</div>
+          </div>
+        `;
+      });
+
+      html += `</div><div class="chart-legend">
+        <div class="legend-item"><div class="legend-box bar-completado"></div>Completados</div>
+        <div class="legend-item"><div class="legend-box bar-pendiente"></div>Pendientes</div>
+      </div></div>`;
+
+      document.getElementById('grafico-view').innerHTML = html;
+    }
+
+    function renderResponsables() {
+      let html = `
+        <div class="section">
+          <h3>Agregar responsable</h3>
+          <div class="grid">
+            <input type="text" id="resp-nombre" placeholder="Nombre" />
+            <input type="email" id="resp-email" placeholder="Email" />
+            <select id="resp-rol">
+              <option>Abogado</option>
+              <option>Admin Legal</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <button onclick="agregarResponsable()" style="margin-top: 12px;">Agregar</button>
+        </div>
+      `;
+
+      html += '<h3 style="margin-bottom: 1rem;">Responsables</h3>';
+
+      state.responsables.forEach(resp => {
+        html += `
+          <div class="item">
+            <div class="item-info">
+              <h4>${resp.nombre}</h4>
+              <p>${resp.email} · ${resp.rol}</p>
+            </div>
+            <button onclick="eliminarResponsable(${resp.id})">Eliminar</button>
+          </div>
+        `;
+      });
+
+      document.getElementById('responsables-view').innerHTML = html;
+    }
+
+    function renderSolicitudes() {
+      let html = `
+        <div class="section">
+          <h3>Nueva solicitud</h3>
+          <textarea id="sol-desc" placeholder="Descripción" style="margin-bottom: 12px; min-height: 80px;"></textarea>
+          <div class="grid">
+            <select id="sol-prioridad">
+              <option>Baja</option>
+              <option selected>Media</option>
+              <option>Alta</option>
+            </select>
+            <select id="sol-responsable">
+              <option value="">Responsable (opcional)</option>
+              ${state.responsables.map(r => `<option value="${r.id}">${r.nombre}</option>`).join('')}
+            </select>
+          </div>
+          <button onclick="agregarSolicitud()" style="margin-top: 12px;">Crear</button>
+        </div>
+        <h3 style="margin-bottom: 1rem;">Solicitudes (${state.solicitudes.length})</h3>
+      `;
+
+      if (state.solicitudes.length === 0) {
+        html += '<p style="color: var(--text-secondary);">No hay solicitudes</p>';
+      } else {
+        state.solicitudes.forEach(sol => {
+          html += `
+            <div class="item">
+              <div class="item-info">
+                <h4>${sol.nombre}</h4>
+                <p>Responsable: ${getNombreResponsable(sol.responsable)} | Prioridad: ${sol.prioridad}</p>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      document.getElementById('solicitudes-view').innerHTML = html;
+    }
+
+    function getNombreResponsable(id) {
+      if (!id) return 'Sin asignar';
+      const r = state.responsables.find(resp => resp.id === id);
+      return r ? r.nombre : 'Eliminado';
+    }
+
+    function cambiarFiltro(newFiltro) {
+      state.filtro = newFiltro;
+      renderKanban();
+    }
+
+    function abrirModal(id) {
+      const p = state.pendientes.find(x => x.id === id);
+      if (!p) return;
+
+      let html = `
+        <h2>${p.nombre}</h2>
+        <div class="form-group">
+          <label>Estado</label>
+          <select id="modal-estado">
+            ${STATES.map(s => `<option ${p.estado === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+          
+          <label>Responsable</label>
+          <select id="modal-responsable">
+            <option value="">Sin asignar</option>
+            ${state.responsables.map(r => `<option value="${r.id}" ${p.responsable === r.id ? 'selected' : ''}>${r.nombre}</option>`).join('')}
+          </select>
+          
+          <label>Fecha entrega</label>
+          <input type="date" id="modal-fecha" value="${p.fechaEntrega}" />
+          
+          <label>Prioridad</label>
+          <select id="modal-prioridad">
+            <option ${p.prioridad === 'Baja' ? 'selected' : ''}>Baja</option>
+            <option ${p.prioridad === 'Media' ? 'selected' : ''}>Media</option>
+            <option ${p.prioridad === 'Alta' ? 'selected' : ''}>Alta</option>
+          </select>
+          
+          <label>Notas</label>
+          <textarea id="modal-notas" style="min-height: 80px;">${p.notas}</textarea>
+          
+          <button onclick="guardarPendiente(${id})">Guardar</button>
+          <button onclick="closeModal()" style="margin-top: 8px;">Cerrar</button>
+        </div>
+      `;
+
+      document.getElementById('modal-content').innerHTML = html;
+      document.getElementById('modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.add('hidden');
+    }
+
+    function guardarPendiente(id) {
+      const p = state.pendientes.find(x => x.id === id);
+      if (!p) return;
+
+      p.estado = document.getElementById('modal-estado').value;
+      p.responsable = document.getElementById('modal-responsable').value ? parseInt(document.getElementById('modal-responsable').value) : null;
+      p.fechaEntrega = document.getElementById('modal-fecha').value;
+      p.prioridad = document.getElementById('modal-prioridad').value;
+      p.notas = document.getElementById('modal-notas').value;
+
+      guardarDatos();
+      closeModal();
+      render();
+    }
+
+    function agregarResponsable() {
+      const nombre = document.getElementById('resp-nombre').value;
+      const email = document.getElementById('resp-email').value;
+      const rol = document.getElementById('resp-rol').value;
+
+      if (!nombre || !email) return;
+
+      state.responsables.push({
+        id: Date.now(),
+        nombre, email, rol
+      });
+
+      document.getElementById('resp-nombre').value = '';
+      document.getElementById('resp-email').value = '';
+      document.getElementById('resp-rol').value = 'Abogado';
+
+      guardarDatos();
+      render();
+    }
+
+    function eliminarResponsable(id) {
+      state.responsables = state.responsables.filter(r => r.id !== id);
+      state.pendientes = state.pendientes.map(p => p.responsable === id ? { ...p, responsable: null } : p);
+      guardarDatos();
+      render();
+    }
+
+    function agregarSolicitud() {
+      const descripcion = document.getElementById('sol-desc').value;
+      const prioridad = document.getElementById('sol-prioridad').value;
+      const responsable = document.getElementById('sol-responsable').value;
+
+      if (!descripcion) return;
+
+      const hoy = new Date();
+      const fecha = new Date(hoy.getTime() + 7 * 24 * 60 * 60 * 1000);
+
+      const id = Date.now();
+      state.solicitudes.push({
+        id,
+        nombre: descripcion,
+        responsable: responsable ? parseInt(responsable) : null,
+        prioridad
+      });
+
+      state.pendientes.push({
+        id,
+        nombre: descripcion,
+        responsable: responsable ? parseInt(responsable) : null,
+        estado: 'Planificación',
+        fechaEntrega: fecha.toISOString().split('T')[0],
+        prioridad,
+        notas: '[Solicitud Operativa]'
+      });
+
+      document.getElementById('sol-desc').value = '';
+      document.getElementById('sol-prioridad').value = 'Media';
+      document.getElementById('sol-responsable').value = '';
+
+      guardarDatos();
+      render();
+    }
+
+    init();
+  </script>
+</body>
+</html>
